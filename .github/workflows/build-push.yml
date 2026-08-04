@@ -64,9 +64,9 @@ jobs:
       - name: Start infra dependencies
         run: |
           if [ -f "${{ env.COMPOSE_FILE }}" ]; then
-            docker compose -f "${{ env.COMPOSE_FILE }}" up -d
-            echo "Waiting for infra to be healthy..."
-            sleep 10
+            echo "Starting infrastructure containers..."
+            docker compose -f "${{ env.COMPOSE_FILE }}" up -d --wait
+            echo "Infrastructure containers are healthy."
           else
             echo "No compose file found at ${{ env.COMPOSE_FILE }}, skipping."
           fi
@@ -96,15 +96,18 @@ jobs:
       - name: Wait for health check
         id: healthcheck
         run: |
-          for i in $(seq 1 10); do
+          for i in $(seq 1 15); do
             if curl -sf "http://localhost:${{ matrix.port }}/healthcheck" > /dev/null; then
               echo "healthy=true" >> "$GITHUB_OUTPUT"
+              echo "✓ PASS — ${{ matrix.service }} responded healthy"
               exit 0
             fi
-            echo "Attempt $i/10 failed, retrying in 3s..."
+            echo "Attempt $i/15 failed, retrying in 3s..."
             sleep 3
           done
           echo "healthy=false" >> "$GITHUB_OUTPUT"
+          echo "::: ERROR: Service logs follow :::"
+          docker logs talkie-${{ matrix.service }}-test || true
           exit 1
 
       - name: Show logs on failure
