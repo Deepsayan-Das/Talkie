@@ -1177,11 +1177,13 @@ const ChatInner = () => {
         prevRoomId.current = roomId
 
         joinRoom(roomId)
-        setMessages([])
-        setPage(1)
-        setHasMore(true)
-        setMsgsLoading(true)
-        setReplyingTo(null)
+        queueMicrotask(() => {
+            setMessages([])
+            setPage(1)
+            setHasMore(true)
+            setMsgsLoading(true)
+            setReplyingTo(null)
+        })
 
         secureStore.getCachedMessagesForRoom(roomId).then(cached => {
             if (cached.length > 0) {
@@ -1657,8 +1659,8 @@ const ChatInner = () => {
                 replyTo: replyingTo?._id
             })
             setReplyingTo(null)
-        } catch (err: any) {
-            toast.error("Upload failed: " + (err?.response?.data?.message || err.message))
+        } catch (err: unknown) {
+            toast.error("Upload failed: " + ((err as { response?: { data?: { message?: string } } })?.response?.data?.message || (err as Error).message))
         } finally {
             setUploadingFile(false)
             if (fileInputRef.current) fileInputRef.current.value = ''
@@ -1675,7 +1677,7 @@ const ChatInner = () => {
         try {
             const rawBytes = new Uint8Array(await blob.arrayBuffer());
             const { encryptedBlob, blobKeyB64, blobNonceB64 } = await encryptBlob(rawBytes);
-            const encryptedFile = new File([encryptedBlob as any], 'voice.enc', { type: 'application/octet-stream' });
+            const encryptedFile = new File([encryptedBlob as BlobPart], 'voice.enc', { type: 'application/octet-stream' });
             const res = await uploadFile(encryptedFile);
 
             await sendAudioMessage({
@@ -1689,8 +1691,8 @@ const ChatInner = () => {
                 durationMs,
                 isGroupChat
             });
-        } catch (err: any) {
-            toast.error("Voice message failed: " + err.message);
+        } catch (err: unknown) {
+            toast.error("Voice message failed: " + (err as Error).message);
         } finally {
             setSendingAudio(false);
         }
@@ -1925,7 +1927,7 @@ const ChatInner = () => {
                                             <React.Fragment key={group.date}>
                                                 <DateSeparator label={group.date} />
                                                 {group.msgs.map(msg => {
-                                                    let targetMsg = msg.replyTo ? messages.find(m => m._id === msg.replyTo) : undefined;
+                                                    const targetMsg = msg.replyTo ? messages.find(m => m._id === msg.replyTo) : undefined;
                                                     const targetName = targetMsg ? (targetMsg.senderId === currentUserId ? 'yourself' : (profiles[targetMsg.senderId]?.displayName || 'someone')) : undefined;
 
                                                     if (msg.senderId === 'system') {

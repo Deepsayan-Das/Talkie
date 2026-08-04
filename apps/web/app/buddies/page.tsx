@@ -38,7 +38,7 @@ export default function BuddiesPage() {
 
     useEffect(() => {
         if (!user) return
-        setLoading(true)
+        queueMicrotask(() => setLoading(true))
         getAllRelations()
             .then(async (relations: Relation[]) => {
                 const groups: Record<Tab, EnrichedUser[]> = { friends: [], pending: [], requests: [], blocked: [] }
@@ -111,8 +111,8 @@ export default function BuddiesPage() {
             await rejectBuddyRequest(userId)
             removeLocal(userId)
             toast.success('Request updated')
-        } catch (err: any) {
-            toast.error(err.response?.data?.message ?? 'Failed to reject request')
+        } catch (err: unknown) {
+            toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to reject request')
         }
     }
 
@@ -121,8 +121,8 @@ export default function BuddiesPage() {
             await unblockUser(userId)
             removeLocal(userId)
             toast.success('User unblocked')
-        } catch (err: any) {
-            toast.error(err.response?.data?.message ?? 'Failed to unblock')
+        } catch (err: unknown) {
+            toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to unblock')
         }
     }
 

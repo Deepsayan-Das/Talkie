@@ -23,7 +23,7 @@ export interface ChatMessage {
         nonce: string;
         messageIndex: number;
         myRatchetPub: string;
-        x3dhInit?: any;
+        x3dhInit?: unknown;
     }>
     attachments?: Attachment[]
     replyTo?: string

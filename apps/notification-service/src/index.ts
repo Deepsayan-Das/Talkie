@@ -30,6 +30,7 @@ const bootstrap = async () => {
 
             // 4. Start Express
             const app = express();
+            app.get('/healthcheck', (_req, res) => { res.status(200).send('OK'); });
             app.use(express.json());
 
             app.get('/health', (_req, res) => {

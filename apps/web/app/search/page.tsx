@@ -54,8 +54,8 @@ export default function SearchPage() {
             await sendBuddyRequest(userId)
             setRequested(prev => new Set(prev).add(userId))
             toast.success('Buddy request sent!')
-        } catch (err: any) {
-            toast.error(err.response?.data?.message ?? 'Could not send request')
+        } catch (err: unknown) {
+            toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Could not send request')
         }
     }
 
@@ -169,7 +169,7 @@ export default function SearchPage() {
                         </div>
                     ) : results.length === 0 ? (
                         <div className="text-center py-16 text-neutral-500 font-mono text-xs border border-dashed border-[#27272a] rounded-sm">
-                            <p>No matches found for "{query}"</p>
+                            <p>No matches found for &quot;{query}&quot;</p>
                         </div>
                     ) : results.map(person => (
                         <div

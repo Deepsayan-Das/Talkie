@@ -9,7 +9,8 @@ export const initS3 = async () => {
         await s3.send(new HeadBucketCommand({ Bucket: env.minio.bucket }));
         logger.info(`Bucket ${env.minio.bucket} already exists.`);
     } catch (error: any) {
-        if (error.$metadata?.httpStatusCode === 404 || error.name === 'NotFound') {
+        const statusCode = error.$metadata?.httpStatusCode;
+        if (statusCode === 404 || statusCode === 400 || error.name === 'NotFound' || error.name === 'NoSuchBucket' || error.name === 'UnknownError' || error.name === 'Unknown') {
             logger.info(`Bucket ${env.minio.bucket} does not exist. Creating...`);
             await s3.send(new CreateBucketCommand({ Bucket: env.minio.bucket }));
             logger.info(`Bucket ${env.minio.bucket} created.`);

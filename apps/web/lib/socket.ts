@@ -79,7 +79,7 @@ export async function sendMessage(payload: {
     const recipientDevices: string[] = recipientRes.data.devices || [];
     const senderDevices: string[] = senderRes.data.devices || [];
 
-    const deviceCiphertexts: Record<string, any> = {};
+    const deviceCiphertexts: Record<string, unknown> = {};
 
     // 2. Encrypt separately for each recipient device
     for (const deviceId of recipientDevices) {

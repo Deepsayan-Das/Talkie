@@ -7,6 +7,7 @@ import { initS3 } from './repository/s3.repository';
 import db from './db/knex';
 
 const app = express();
+app.get('/healthcheck', (_req, res) => { res.status(200).send('OK'); });
 
 const port = env.port;
 
@@ -17,19 +18,29 @@ app.get('/metrics', async (req, res) => {
     res.send(await metrics.register.metrics());
 });
 
-const startServer = async () => {
-    try {
-        // Run migrations on every boot — idempotent, safe to always run
-        await db.migrate.latest();
-        logger.info('Database migrations applied');
+const MAX_RETRIES = 10;
+const RETRY_DELAY_MS = 3000;
 
-        await initS3();
-        app.listen(port, () => {
-            logger.info(`File service is running on port ${port}`);
-        });
-    } catch (error) {
-        logger.error('Failed to start file service:', error);
-        process.exit(1);
+const startServer = async () => {
+    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+        try {
+            await db.raw('SELECT 1');
+            await db.migrate.latest();
+            logger.info('Database connected & migrations applied');
+
+            await initS3();
+            app.listen(port, () => {
+                logger.info(`File service is running on port ${port}`);
+            });
+            return;
+        } catch (error: any) {
+            logger.warn(`Startup attempt ${attempt}/${MAX_RETRIES} failed`, { error: error.message });
+            if (attempt === MAX_RETRIES) {
+                logger.error('Failed to start file service:', error);
+                process.exit(1);
+            }
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+        }
     }
 };
 

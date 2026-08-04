@@ -48,8 +48,8 @@ api.interceptors.response.use(
                 queue = []
                 original.headers['Authorization'] = `Bearer ${newToken}`
                 return api(original)
-            } catch (err: any) {
-                const status = err?.response?.status;
+            } catch (err: unknown) {
+                const status = (err as { response?: { status?: number } })?.response?.status;
                 if (status >= 400 && status < 500) {
                     localStorage.removeItem('accessToken')
                     sessionStorage.removeItem('accessToken')

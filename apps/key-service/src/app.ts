@@ -5,6 +5,7 @@ import keyRoutes from "./routes/key.routes";
 import { errorMiddleware } from "./middleware/error.middleware";
 
 export const app: Express = express();
+app.get('/healthcheck', (_req, res) => { res.status(200).send('OK'); });
 
 // Key material must never be cached — each bundle request claims one-time prekeys
 app.disable('etag');

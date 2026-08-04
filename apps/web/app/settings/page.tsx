@@ -78,8 +78,8 @@ export default function SettingsPage() {
             setPreview(null)
             setAvatarFile(null)
             toast.success('PROFILE UPDATED')
-        } catch (err: any) {
-            toast.error(err.response?.data?.message ?? 'Failed to save profile')
+        } catch (err: unknown) {
+            toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to save profile')
         } finally {
             setIsSaving(false)
         }

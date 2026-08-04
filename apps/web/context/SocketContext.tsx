@@ -31,8 +31,11 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (!accessToken) {
             disconnectSocket()
-            setSocket(null)
-            setStatus('disconnected')
+            tokenRef.current = null
+            queueMicrotask(() => {
+                setSocket(null)
+                setStatus('disconnected')
+            })
             return
         }
 

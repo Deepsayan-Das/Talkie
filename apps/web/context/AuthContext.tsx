@@ -11,7 +11,7 @@ import React, {
 import { useRouter } from 'next/navigation'
 import { login as apiLogin, register as apiRegister, logout as apiLogout, rotateTokens } from '@/lib/auth'
 import type { AuthUser } from '@/lib/auth'
-import { generatePreKeys, ensureValidDeviceAndIdentity, getOrCreateDeviceId, setCurrentUserId } from '@/lib/crypto/identity'
+import { generatePreKeys, ensureValidDeviceAndIdentity, setCurrentUserId } from '@/lib/crypto/identity'
 import { api } from '@/lib/api'
 import { secureStore } from '@/lib/storage/secureStore'
 
@@ -73,6 +73,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken')
     }, [])
 
+    const scheduleRefreshRef = useRef<(() => void) | null>(null)
+
     // Silently refresh accessToken every 14 minutes (tokens expire in 15 min)
     const scheduleRefresh = useCallback(() => {
         if (refreshTimer.current) clearTimeout(refreshTimer.current)
@@ -84,27 +86,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     setStoredToken(newToken, decodedUser.role)
                     setAccessToken(newToken)
                     setUser(decodedUser)
-                    scheduleRefresh()
+                    scheduleRefreshRef.current?.()
                 } else {
                     throw new Error('Failed to decode token')
                 }
-            } catch (err: any) {
-                const status = err?.response?.status;
-                // 401 = no cookie at all, 410 = token genuinely expired
-                // Only these mean the session is truly dead — force re-login
+            } catch (err: unknown) {
+                const status = (err as { response?: { status?: number } })?.response?.status;
                 if (status === 401 || status === 410) {
                     setUser(null)
                     setAccessToken(null)
                     clearStoredToken()
                     router.push('/login')
                 }
-                // 404 = token not in DB (e.g. DB was reset) but access token
-                // may still be valid — keep the user logged in, do NOT redirect.
-                // The 401 interceptor in api.ts will handle it when the access
-                // token eventually expires.
             }
         }, 14 * 60 * 1000)
     }, [router, setStoredToken, clearStoredToken])
+
+    useEffect(() => {
+        scheduleRefreshRef.current = scheduleRefresh
+    }, [scheduleRefresh])
 
     // On mount — restore session (run exactly once)
     const didInit = useRef(false)
@@ -114,16 +114,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const stored = getStoredToken()
         if (!stored) {
-            setIsLoading(false)
+            queueMicrotask(() => setIsLoading(false))
             return
         }
 
         // Optimistically hydrate from stored token immediately
         const decoded = decodeUser(stored)
         if (decoded?.id) setCurrentUserId(decoded.id)
-        setAccessToken(stored)
-        setUser(decoded)
-        if (decoded) setStoredToken(stored, decoded.role)
+        queueMicrotask(() => {
+            setAccessToken(stored)
+            setUser(decoded)
+            if (decoded) setStoredToken(stored, decoded.role)
+        })
 
         // Silently try to get a fresh token via the httpOnly cookie.
         // If no cookie exists (e.g. stale localStorage entry), just keep
@@ -139,8 +141,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     scheduleRefresh()
                 }
             })
-            .catch((err: any) => {
-                const status = err?.response?.status
+            .catch((err: unknown) => {
+                const status = (err as { response?: { status?: number } })?.response?.status
                 // 401 = no cookie, 410 = token expired — these mean the session
                 // is truly dead; wipe state so the user gets redirected to login.
                 if (status === 401 || status === 410) {
@@ -192,7 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     identityPublicKey: identityKey.publicKey,
                     signingPublicKey: identityKey.signingPublicKey,
                     signedPrekey: preKeys.signedPrekey,
-                    oneTimePrekeys: preKeys.oneTimePreKeys.map((k: any) => ({
+                    oneTimePrekeys: preKeys.oneTimePreKeys.map((k: { id: string; publicKey: string }) => ({
                         keyId: k.id,
                         publicKey: k.publicKey
                     }))

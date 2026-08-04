@@ -10,7 +10,7 @@ const required = (key: string): string => {
 }
 
 const env = {
-    port: parseInt(process.env.PORT || '3003'),
+    port: parseInt(process.env.PORT || '3000'),
     cors_origin: required('CORS_ORIGIN'),
     jwt_secret: required('JWT_SECRET'),
     auth_service_url: required('AUTH_SERVICE_URL'),
@@ -18,7 +18,7 @@ const env = {
     chat_service_url: required('CHAT_SERVICE_URL'),
     file_service_url: required('FILE_SERVICE_URL'),
     notification_service_url: required('NOTIFICATION_SERVICE_URL'),
-    key_service_url: process.env.KEY_SERVICE_URL || 'http://localhost:3008',
+    key_service_url: process.env.KEY_SERVICE_URL || 'http://localhost:3006',
 }
 
 export default env

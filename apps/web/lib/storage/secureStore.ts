@@ -94,7 +94,7 @@ class SecureStore implements SecureStoreInterface {
         if (!this.dbPromise) {
             this.dbPromise = openDB<TalkieDB>(
                 "talkie_db", 3, {
-                upgrade(db, oldVersion) {
+                upgrade(db, _oldVersion) {
                     if (!db.objectStoreNames.contains("identityKeys")) {
                         db.createObjectStore("identityKeys")
                     }

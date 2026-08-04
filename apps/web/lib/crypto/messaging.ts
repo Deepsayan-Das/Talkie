@@ -1,7 +1,7 @@
 import { secureStore } from "../storage/secureStore";
 import { ratchetOnSend, ratchetOnReceive } from "./dhratchet";
 import { api } from "../api";
-import { initiateSession, receiveSession, initiateSessionForDevice } from "./x3dh";
+import { receiveSession, initiateSessionForDevice } from "./x3dh";
 import { encryptMessage, decryptWithCatchUp } from "./ratchet";
 import { getOrCreateDeviceId } from "./identity";
 import type { ChatMessage } from "../chat";
@@ -86,7 +86,7 @@ export async function receiveEncryptedMessage(
         nonce: string;
         messageIndex: number;
         myRatchetPub: string;
-        x3dhInit?: any;
+        x3dhInit?: unknown;
     }
 ) {
     await sodium.ready;
@@ -167,6 +167,9 @@ export async function decryptIncomingMessage(msg: ChatMessage): Promise<ChatMess
     const payload = msg.deviceCiphertexts[myDeviceId];
 
     if (!payload) {
+        if (msg.content && msg.content !== '[Encrypted for another device]') {
+            return msg;
+        }
         return {
             ...msg,
             content: '[Encrypted for another device]',
@@ -182,8 +185,11 @@ export async function decryptIncomingMessage(msg: ChatMessage): Promise<ChatMess
         await secureStore.setCachedMessage(fullyDecrypted).catch(console.error);
         
         return fullyDecrypted;
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error('Failed to decrypt message:', err);
+        if (msg.content && msg.content !== '[Encrypted for another device]' && msg.content !== '[Failed to decrypt message]') {
+            return msg;
+        }
         return {
             ...msg,
             content: '[Failed to decrypt message]',

@@ -85,7 +85,7 @@ export async function generatePreKeys(deviceId: string, signingPrivateKeyB64: st
     // Generating a new signed prekey on every login invalidates all existing
     // X3DH sessions established with the old one, causing "wrong secret key"
     // errors for every message. Only rotate when there's no local key.
-    let existingSignedPrekey = await secureStore.getSignedPrekey(deviceId);
+    const existingSignedPrekey = await secureStore.getSignedPrekey(deviceId);
     let signedPrekeyResult;
 
     if (existingSignedPrekey && existingSignedPrekey.publicKey && existingSignedPrekey.privateKey) {

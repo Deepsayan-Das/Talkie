@@ -78,7 +78,7 @@ export function useGroupCall(roomId: string) {
         setCallState('idle');
     }, [roomId]);
 
-    const onIncomingCall = useCallback(async ({ offer, callerId }: any, token: string) => {
+    const onIncomingCall = useCallback(async ({ offer, callerId }: { offer: RTCSessionDescriptionInit; callerId: string }, token: string) => {
         const pc = await createPeerFor(callerId, token);
         await pc.setRemoteDescription(new RTCSessionDescription(offer));
         const answer = await pc.createAnswer();
@@ -86,21 +86,21 @@ export function useGroupCall(roomId: string) {
         getSocket(token).emit('callAnswered', { targetUserId: callerId, answer });
     }, [createPeerFor]);
 
-    const onCallAnswered = useCallback(async ({ answer, answererId }: any) => {
+    const onCallAnswered = useCallback(async ({ answer, answererId }: { answer: RTCSessionDescriptionInit; answererId: string }) => {
         const pc = peersRef.current.get(answererId);
         if (pc) {
             await pc.setRemoteDescription(new RTCSessionDescription(answer));
         }
     }, []);
 
-    const onIceCandidate = useCallback(async ({ candidate, fromUserId }: any) => {
+    const onIceCandidate = useCallback(async ({ candidate, fromUserId }: { candidate: RTCIceCandidateInit; fromUserId: string }) => {
         const pc = peersRef.current.get(fromUserId);
         if (pc) {
             await pc.addIceCandidate(new RTCIceCandidate(candidate));
         }
     }, []);
 
-    const onParticipantLeft = useCallback(({ userId }: any) => {
+    const onParticipantLeft = useCallback(({ userId }: { userId: string }) => {
         const pc = peersRef.current.get(userId);
         if (pc) {
             pc.close();
@@ -113,7 +113,7 @@ export function useGroupCall(roomId: string) {
         });
     }, []);
     
-    const onNewParticipant = useCallback(async ({ userId }: any, token: string) => {
+    const onNewParticipant = useCallback(async (_data: { userId: string }, _token: string) => {
         // Just acknowledging that someone joined, we wait for their offer
     }, []);
 

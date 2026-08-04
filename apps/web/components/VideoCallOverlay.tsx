@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const RemoteVideo = ({ stream, index, total }: { stream: MediaStream, index: number, total: number }) => {
+const RemoteVideo = ({ stream, index: _index, total: _total }: { stream: MediaStream, index: number, total: number }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
@@ -28,7 +28,7 @@ const RemoteVideo = ({ stream, index, total }: { stream: MediaStream, index: num
     );
 };
 
-export const VideoCallOverlay = ({ roomId, activeRoomName }: { roomId: string, activeRoomName?: string }) => {
+export const VideoCallOverlay = ({ roomId, activeRoomName: _activeRoomName }: { roomId: string, activeRoomName?: string }) => {
     const { socket } = useSocket();
     const { accessToken } = useAuth();
     const [isMuted, setIsMuted] = useState(false);
@@ -47,17 +47,17 @@ export const VideoCallOverlay = ({ roomId, activeRoomName }: { roomId: string, a
         if (localVideoRef.current && localStreamRef.current) {
             localVideoRef.current.srcObject = localStreamRef.current;
         }
-    }, [localStreamRef.current, callState]);
+    }, [callState, localStreamRef]);
 
     // Socket Listeners
     useEffect(() => {
         if (!socket || !accessToken) return;
 
-        const handleIncomingCall = (data: any) => onIncomingCall(data, accessToken);
-        const handleCallAnswered = (data: any) => onCallAnswered(data);
-        const handleIceCandidate = (data: any) => onIceCandidate(data);
-        const handleNewParticipant = (data: any) => onNewParticipant(data, accessToken);
-        const handleParticipantLeft = (data: any) => onParticipantLeft(data);
+        const handleIncomingCall = (data: { offer: RTCSessionDescriptionInit; callerId: string }) => onIncomingCall(data, accessToken);
+        const handleCallAnswered = (data: { answer: RTCSessionDescriptionInit; answererId: string }) => onCallAnswered(data);
+        const handleIceCandidate = (data: { candidate: RTCIceCandidateInit; fromUserId: string }) => onIceCandidate(data);
+        const handleNewParticipant = (data: { userId: string }) => onNewParticipant(data, accessToken);
+        const handleParticipantLeft = (data: { userId: string }) => onParticipantLeft(data);
 
         socket.on('incomingCall', handleIncomingCall);
         socket.on('callAnswered', handleCallAnswered);

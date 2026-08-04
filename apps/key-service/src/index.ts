@@ -1,9 +1,10 @@
 import { app } from "./app";
+import env from "./config/env";
 import logger from "./config/logger";
 import { initBroker } from "./config/broker";
 import db from "./db/knex";
 
-const PORT = process.env.PORT || 3008;
+const PORT = env.port;
 
 async function bootstrap() {
     try {

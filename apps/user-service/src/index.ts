@@ -7,6 +7,7 @@ import { metrics } from './config/metrics'
 import { initBroker } from './config/broker'
 import { initChatSubscriber } from './subscribers/chat.subscriber'
 const app = express()
+app.get('/healthcheck', (_req, res) => { res.status(200).send('OK'); });
 
 app.use(express.json())
 

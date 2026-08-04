@@ -8,6 +8,8 @@ const required = (key: string): string => {
   return val;
 };
 
+const isJs = __filename.endsWith('.js');
+
 module.exports = {
   client: 'pg',
   connection: {
@@ -18,7 +20,7 @@ module.exports = {
     database: required('DB_NAME'),
   },
   migrations: {
-    extension: 'ts',
-    directory: path.join(__dirname, 'src/db/migrations'),
+    extension: isJs ? 'js' : 'ts',
+    directory: isJs ? path.join(__dirname, 'db/migrations') : path.join(__dirname, 'src/db/migrations'),
   },
 };

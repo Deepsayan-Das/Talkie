@@ -96,7 +96,7 @@ const LoginForm: React.FC<{ onSwitch: () => void }> = ({ onSwitch }) => {
 
             <div className="flex items-center justify-between text-xs pt-1">
                 <span className="text-neutral-500">
-                    Don't have an account?
+                    Don&apos;t have an account?
                 </span>
                 <button
                     type="button"
@@ -142,8 +142,8 @@ const SignupForm: React.FC<{ onSwitch: () => void }> = ({ onSwitch }) => {
             toast.success('Account created! Check inbox for verification.', { duration: 6000 })
             reset()
             router.push('/onboarding')
-        } catch (err: any) {
-            const msg = err.response?.data?.message ?? 'Registration failed'
+        } catch (err: unknown) {
+            const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Registration failed'
             if (msg === 'User already exists') toast.error('Email is already registered.')
             else toast.error(msg)
         }

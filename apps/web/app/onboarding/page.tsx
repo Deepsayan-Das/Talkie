@@ -114,8 +114,8 @@ const Page: React.FC = () => {
             })
             toast.success('PROFILE SAVED')
             router.push('/chat')
-        } catch (err: any) {
-            toast.error(err.response?.data?.message ?? 'Could not save profile')
+        } catch (err: unknown) {
+            toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Could not save profile')
         } finally {
             setIsSubmitting(false)
         }

@@ -10,6 +10,7 @@ import logger from "./config/logger";
 import { metrics } from "./config/metrics";
 
 const app = express();
+app.get('/healthcheck', (_req, res) => { res.status(200).send('OK'); });
 app.use(express.json({ limit: '10mb' }));
 
 app.get('/metrics', async (req, res) => {

@@ -18,7 +18,7 @@ const toPublicProfile = (user: any) => ({
 
 export const sendBuddyReqController = async (req: Request, res: Response) => {
     const rawSenderId = req.headers["x-user-id"];
-    let sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
+    const sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
 
     if (!sender_id) {
         logger.warn('sendBuddyReq — missing x-user-id header');
@@ -55,7 +55,7 @@ export const sendBuddyReqController = async (req: Request, res: Response) => {
 
 export const acceptBuddyReqController = async (req: Request, res: Response) => {
     const rawSenderId = req.headers["x-user-id"];
-    let sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
+    const sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
 
     if (!sender_id) {
         logger.warn('acceptBuddyReq — missing x-user-id header');
@@ -80,7 +80,7 @@ export const acceptBuddyReqController = async (req: Request, res: Response) => {
 
 export const rejectBuddyReqController = async (req: Request, res: Response) => {
     const rawSenderId = req.headers["x-user-id"];
-    let sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
+    const sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
 
     if (!sender_id) {
         logger.warn('rejectBuddyReq — missing x-user-id header');
@@ -105,7 +105,7 @@ export const rejectBuddyReqController = async (req: Request, res: Response) => {
 
 export const blockUserController = async (req: Request, res: Response) => {
     const rawSenderId = req.headers["x-user-id"];
-    let sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
+    const sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
 
     if (!sender_id) {
         logger.warn('blockUser — missing x-user-id header');
@@ -133,7 +133,7 @@ export const blockUserController = async (req: Request, res: Response) => {
 
 export const unblockUserController = async (req: Request, res: Response) => {
     const rawSenderId = req.headers["x-user-id"];
-    let sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
+    const sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
 
     if (!sender_id) {
         logger.warn('unblockUser — missing x-user-id header');
@@ -161,7 +161,7 @@ export const unblockUserController = async (req: Request, res: Response) => {
 
 export const getAllRelationsController = async (req: Request, res: Response) => {
     const rawSenderId = req.headers["x-user-id"];
-    let sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
+    const sender_id = Array.isArray(rawSenderId) ? rawSenderId[0] : rawSenderId;
 
     if (!sender_id) {
         logger.warn('getAllRelations — missing x-user-id header');

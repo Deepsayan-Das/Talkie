@@ -2,7 +2,11 @@ import sodium from 'libsodium-wrappers';
 import { secureStore } from '@/lib/storage/secureStore';
 import { api } from '@/lib/api';
 
-export async function initiateSessionForDevice(myDeviceId: string, bundle: any) {
+export async function initiateSessionForDevice(myDeviceId: string, bundle: {
+    identityPublicKey: string;
+    signedPrekey: { publicKey: string };
+    oneTimePrekey?: { publicKey: string };
+}) {
     await sodium.ready;
     const myIdentity = await secureStore.getIdentityKey(myDeviceId);
     if (!myIdentity) throw new Error('No local identity key found');

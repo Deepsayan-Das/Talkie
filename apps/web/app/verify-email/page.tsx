@@ -11,7 +11,7 @@ const HEX_64_REGEX = /^[a-f0-9]{64}$/i
 function VerifyEmailInner() {
     const router = useRouter()
     const searchParams = useSearchParams()
-    const { login: _ } = useAuth() // ensure context is available
+    useAuth() // ensure context is available
 
     useEffect(() => {
         const token = searchParams.get('token')

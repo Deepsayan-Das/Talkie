@@ -51,8 +51,8 @@ const StoryUploadModal = ({ onClose, onSuccess }: { onClose: () => void, onSucce
             toast.success("Story posted!")
             onSuccess()
             onClose()
-        } catch (err: any) {
-            toast.error(err.message || "Failed to post story")
+        } catch (err: unknown) {
+            toast.error((err as Error).message || "Failed to post story")
         } finally {
             setLoading(false)
         }
@@ -162,9 +162,9 @@ const StoryViewer = ({ feed, initialUserIdx, profiles, onClose, onDelete, curren
     }, [activeStory._id, isMine])
 
     useEffect(() => {
-        setProgress(0)
+        queueMicrotask(() => setProgress(0))
         let frame: number
-        let start = performance.now()
+        const start = performance.now()
         const duration = 5000 
         
         const tick = (now: number) => {
@@ -297,7 +297,7 @@ export default function StoriesPage() {
     }
 
     useEffect(() => {
-        if (currentUserId) fetchStories()
+        if (currentUserId) queueMicrotask(() => fetchStories())
     }, [currentUserId])
 
     const handleDelete = async (id: string) => {

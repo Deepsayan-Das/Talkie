@@ -49,8 +49,8 @@ export default function ProfilePage({ params }: { params: Promise<{ userId: stri
             await sendBuddyRequest(profile.id)
             setRequested(true)
             toast.success('Buddy request sent!')
-        } catch (err: any) {
-            toast.error(err.response?.data?.message ?? 'Could not send request')
+        } catch (err: unknown) {
+            toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Could not send request')
         }
     }
 
@@ -60,8 +60,8 @@ export default function ProfilePage({ params }: { params: Promise<{ userId: stri
             await blockUser(profile.id)
             toast.success('User blocked')
             router.back()
-        } catch (err: any) {
-            toast.error(err.response?.data?.message ?? 'Could not block user')
+        } catch (err: unknown) {
+            toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Could not block user')
         }
     }
 

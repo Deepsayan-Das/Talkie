@@ -9,7 +9,7 @@ const required = (key: string): string => {
 }
 
 const env = {
-  port: parseInt(process.env.PORT || '3002'),
+  port: parseInt(process.env.PORT || '3006'),
   db: {
     host: required('DB_HOST'),
     port: parseInt(process.env.DB_PORT || '5432'),

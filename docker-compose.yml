@@ -1,5 +1,6 @@
 networks:
   talkie-net:
+    name: talkie-net
     driver: bridge
 volumes:
   postgres-data:
@@ -27,10 +28,10 @@ services:
       - "5436:5432"
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d keys_db -h localhost -p 5432" ]
-      interval: 30s
-      timeout: 30s
-      retries: 5
-      start_period: 10s
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 3s
   postgres:
     image: postgres:17
     container_name: postgres_c
@@ -47,10 +48,10 @@ services:
       - "5432:5432"
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -h localhost -p 5432" ]
-      interval: 30s
-      timeout: 30s
-      retries: 5
-      start_period: 10s
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 3s
   mongoDB:
     image: mongo:7.0
     container_name: mongo_c
@@ -62,10 +63,10 @@ services:
       - "27017:27017"
     healthcheck:
       test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping').ok", "--quiet" ]
-      interval: 30s
-      timeout: 30s
-      retries: 5
-      start_period: 10s
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 3s
   redis:
     image: redis:7.2
     container_name: redis_c
@@ -77,13 +78,13 @@ services:
       - "6379:6379"
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
-      interval: 30s
-      timeout: 30s
-      retries: 5
-      start_period: 10s
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 3s
   minio:
     image: minio/minio:RELEASE.2024-01-16T16-07-38Z
-    container_name: minio_c
+    container_name: minio-c
     environment:
       - MINIO_ROOT_USER=${MINIO_ROOT_USER}
       - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
@@ -96,11 +97,11 @@ services:
       - "9001:9001"
     command: server /data --console-address ":9001"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
-      interval: 30s
-      timeout: 30s
-      retries: 5
-      start_period: 10s
+      test: [ "CMD", "mc", "ready", "local" ]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 3s
   prometheus:
     image: prom/prometheus:v2.37.0
     container_name: prometheus_c
@@ -139,8 +140,9 @@ services:
       - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
     healthcheck:
       test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
