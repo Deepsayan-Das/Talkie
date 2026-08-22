@@ -1,4 +1,5 @@
 import sodium from 'libsodium-wrappers';
+import type { X3DHInit } from './types';
 
 export interface RatchetSession {
     rootKey: string;
@@ -10,7 +11,7 @@ export interface RatchetSession {
     sendIndex: number;
     recvIndex: number;
     skippedKeys: Record<number, string>;
-    x3dhInit?: unknown;
+    x3dhInit?: X3DHInit | null;
 }
 
 // One DH step + KDF, mixing into the root key. Same trick as X3DH, reused.

@@ -1,11 +1,16 @@
 import sodium from 'libsodium-wrappers';
 import { secureStore } from '@/lib/storage/secureStore';
 import { api } from '@/lib/api';
+import type { X3DHInit } from './types';
 
+// Mirrors the bundle shape returned by key-service (getBundleForDevice):
+// deviceId + identity/signed prekey, plus an atomically claimed one-time prekey
+// which is null when the recipient's device has run out.
 export async function initiateSessionForDevice(myDeviceId: string, bundle: {
+    deviceId: string;
     identityPublicKey: string;
     signedPrekey: { publicKey: string };
-    oneTimePrekey?: { publicKey: string };
+    oneTimePrekey?: { keyId: number; publicKey: string } | null;
 }) {
     await sodium.ready;
     const myIdentity = await secureStore.getIdentityKey(myDeviceId);
@@ -34,7 +39,7 @@ export async function initiateSessionForDevice(myDeviceId: string, bundle: {
         sodium.crypto_generichash(32, new Uint8Array([...sharedSecret, ...sodium.from_string('init')]), null)
     );
 
-    const x3dhInit = {
+    const x3dhInit: X3DHInit = {
         identityPublicKey: myIdentity.publicKey,
         ephemeralPublicKey: sodium.to_base64(ephemeral.publicKey),
         usedOneTimePrekeyId: bundle.oneTimePrekey?.keyId ?? null,
@@ -86,7 +91,7 @@ export async function initiateSession(recipientUserId: string, myDeviceId: strin
 export async function receiveSession(
     myDeviceId: string,
     senderDeviceId: string,
-    senderX3dhInit: { identityPublicKey: string; ephemeralPublicKey: string; usedOneTimePrekeyId: number | null }
+    senderX3dhInit: X3DHInit
 ) {
     await sodium.ready;
 

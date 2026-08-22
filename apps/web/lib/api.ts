@@ -50,7 +50,7 @@ api.interceptors.response.use(
                 return api(original)
             } catch (err: unknown) {
                 const status = (err as { response?: { status?: number } })?.response?.status;
-                if (status >= 400 && status < 500) {
+                if (status !== undefined && status >= 400 && status < 500) {
                     localStorage.removeItem('accessToken')
                     sessionStorage.removeItem('accessToken')
                 }

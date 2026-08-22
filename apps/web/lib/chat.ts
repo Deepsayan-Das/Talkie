@@ -1,4 +1,5 @@
 import { api } from './api'
+import type { DeviceCiphertext } from './crypto/types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export interface Attachment {
@@ -18,13 +19,7 @@ export interface ChatMessage {
     senderId: string
     senderDeviceId?: string
     content: string
-    deviceCiphertexts?: Record<string, {
-        ciphertext: string;
-        nonce: string;
-        messageIndex: number;
-        myRatchetPub: string;
-        x3dhInit?: unknown;
-    }>
+    deviceCiphertexts?: Record<string, DeviceCiphertext>
     attachments?: Attachment[]
     replyTo?: string
     seenBy: SeenBy[]

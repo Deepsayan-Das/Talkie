@@ -9,11 +9,11 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
 
-    # Connection upgrades for WebSocket
+    # Connection upgrades for WebSocket.
+    # No configuration-snippet here: ingress-nginx negotiates the Upgrade/Connection
+    # headers natively, and snippet annotations are disabled by default on current
+    # controllers (allow-snippet-annotations: false), which rejects the whole Ingress.
     nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      proxy_set_header Upgrade $http_upgrade;
-      proxy_set_header Connection "upgrade";
 
     # Body size — file uploads via file-service
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"

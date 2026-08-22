@@ -1,0 +1,289 @@
+# Talkie application deployment.
+# Infrastructure lives in docker-compose.yml; this file adds the 7 microservices
+# plus the Next.js web client. Deploy the full stack with:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build
+#
+# ⚠ Fallback values are for LOCAL DEV ONLY — production credentials come from k8s Secrets.
+x-service-base: &service-base
+  restart: unless-stopped
+  networks:
+    - talkie-net
+
+x-node-env: &node-env
+  NODE_ENV: production
+
+services:
+  api-gateway:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    image: talkie-api-gateway:local
+    container_name: api_gateway_c
+    environment:
+      <<: *node-env
+      PORT: 3000
+      CORS_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      JWT_SECRET: ${JWT_SECRET:-ci-secret-key-12345}
+      AUTH_SERVICE_URL: http://auth_service_c:3001
+      USER_SERVICE_URL: http://user_service_c:3002
+      CHAT_SERVICE_URL: http://chat_service_c:3003
+      FILE_SERVICE_URL: http://file_service_c:3004
+      NOTIFICATION_SERVICE_URL: http://notification_service_c:3005
+      KEY_SERVICE_URL: http://key_service_c:3006
+    ports:
+      - "3000:3000"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      chat-service:
+        condition: service_healthy
+      file-service:
+        condition: service_healthy
+      key-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  auth-service:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+    image: talkie-auth-service:local
+    container_name: auth_service_c
+    environment:
+      <<: *node-env
+      PORT: 3001
+      DB_HOST: postgres_c
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-talkie-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DB_NAME: auth_db
+      JWT_SECRET: ${JWT_SECRET:-ci-secret-key-12345}
+      JWT_EXPIRES_IN: 1h
+      REFRESH_TOKEN_EXPIRES_IN: 7d
+      REDIS_HOST: redis_c
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      SALT_ROUNDS: 10
+      CLIENT_URL: ${WEB_ORIGIN:-http://localhost:8080}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-talkie-admin}:admin%40rabbitmq@rabbitmq_c:5672
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  user-service:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/user-service/Dockerfile
+    image: talkie-user-service:local
+    container_name: user_service_c
+    environment:
+      <<: *node-env
+      PORT: 3002
+      DB_HOST: postgres_c
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-talkie-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DB_NAME: users_db
+      REDIS_HOST: redis_c
+      REDIS_PORT: 6379
+      REDIS_DB: 2
+      JWT_SECRET: ${JWT_SECRET:-ci-secret-key-12345}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-talkie-admin}:admin%40rabbitmq@rabbitmq_c:5672
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  chat-service:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/chat-service/Dockerfile
+    image: talkie-chat-service:local
+    container_name: chat_service_c
+    environment:
+      <<: *node-env
+      PORT: 3003
+      MONGO_URI: mongodb://mongo_c:27017/chat-app
+      REDIS_HOST: redis_c
+      REDIS_PORT: 6379
+      REDIS_DB: 2
+      USER_SERVICE_URL: http://user_service_c:3002
+      JWT_SECRET: ${JWT_SECRET:-ci-secret-key-12345}
+      CLIENT_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-talkie-admin}:admin%40rabbitmq@rabbitmq_c:5672
+      METERED_DOMAIN: ${METERED_DOMAIN:-ci.metered.live}
+      METERED_SECRET_KEY: ${METERED_SECRET_KEY:-ci_dummy_metered_secret_key}
+    ports:
+      - "3003:3003"
+    depends_on:
+      mongoDB:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  file-service:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/file-service/Dockerfile
+    image: talkie-file-service:local
+    container_name: file_service_c
+    environment:
+      <<: *node-env
+      PORT: 3004
+      DB_HOST: postgres_c
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-talkie-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DB_NAME: files_db
+      MINIO_ENDPOINT: minio-c
+      MINIO_PORT: 9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-admin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-demo_minio_password}
+      MINIO_BUCKET: talkie-files
+    ports:
+      - "3004:3004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  notification-service:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/notification-service/Dockerfile
+    image: talkie-notification-service:local
+    container_name: notification_service_c
+    environment:
+      <<: *node-env
+      PORT: 3005
+      REDIS_HOST: redis_c
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-talkie-admin}:admin%40rabbitmq@rabbitmq_c:5672
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+    ports:
+      - "3005:3005"
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3005/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  key-service:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/key-service/Dockerfile
+    image: talkie-key-service:local
+    container_name: key_service_c
+    environment:
+      <<: *node-env
+      PORT: 3006
+      DB_HOST: keys_postgres_c
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-talkie-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DB_NAME: keys_db
+      REDIS_HOST: redis_c
+      REDIS_PORT: 6379
+      REDIS_DB: 2
+      JWT_SECRET: ${JWT_SECRET:-ci-secret-key-12345}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-talkie-admin}:admin%40rabbitmq@rabbitmq_c:5672
+    ports:
+      - "3006:3006"
+    depends_on:
+      keys_postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3006/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  web:
+    <<: *service-base
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # NEXT_PUBLIC_* are baked in at build time and must be reachable from the
+        # user's browser, so they point at published host ports, not container names.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
+        NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:3003}
+    image: talkie-web:local
+    container_name: web_c
+    environment:
+      <<: *node-env
+      PORT: 3000
+    ports:
+      - "8080:3000"
+    depends_on:
+      api-gateway:
+        condition: service_healthy

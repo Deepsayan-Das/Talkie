@@ -194,7 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     identityPublicKey: identityKey.publicKey,
                     signingPublicKey: identityKey.signingPublicKey,
                     signedPrekey: preKeys.signedPrekey,
-                    oneTimePrekeys: preKeys.oneTimePreKeys.map((k: { id: string; publicKey: string }) => ({
+                    oneTimePrekeys: preKeys.oneTimePreKeys.map((k) => ({
                         keyId: k.id,
                         publicKey: k.publicKey
                     }))

@@ -6,5 +6,9 @@ metadata:
 data:
   PORT: "3003"
   MONGO_URI: "mongodb://mongodb-service:27017/chat-app"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  REDIS_DB: "2"
+  USER_SERVICE_URL: "http://user-service:3002"
   CLIENT_ORIGIN: "http://localhost:3000"
   NODE_ENV: "production"

@@ -5,6 +5,7 @@ import { receiveSession, initiateSessionForDevice } from "./x3dh";
 import { encryptMessage, decryptWithCatchUp } from "./ratchet";
 import { getOrCreateDeviceId } from "./identity";
 import type { ChatMessage } from "../chat";
+import type { X3DHInit } from "./types";
 import sodium from "libsodium-wrappers";
 
 export async function sendEncryptedMessage(
@@ -34,7 +35,7 @@ export async function sendEncryptedMessage(
     }
 
     let session = await secureStore.getSession(recipientDeviceId);
-    let x3dhInit = null;
+    let x3dhInit: X3DHInit | null = null;
 
     if (!session) {
         // First message ever to this device — do X3DH first for this specific device.
@@ -86,7 +87,7 @@ export async function receiveEncryptedMessage(
         nonce: string;
         messageIndex: number;
         myRatchetPub: string;
-        x3dhInit?: unknown;
+        x3dhInit?: X3DHInit | null;
     }
 ) {
     await sodium.ready;

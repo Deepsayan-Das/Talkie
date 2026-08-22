@@ -8,4 +8,7 @@ data:
   DB_HOST: "keys-postgres-service"
   DB_PORT: "5432"
   DB_NAME: "keys_db"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  REDIS_DB: "2"
   NODE_ENV: "production"
