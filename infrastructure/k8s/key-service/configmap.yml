@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: key-service-config
+  namespace: talkie
+data:
+  PORT: "3006"
+  DB_HOST: "keys-postgres-service"
+  DB_PORT: "5432"
+  DB_NAME: "keys_db"
+  NODE_ENV: "production"

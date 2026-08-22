@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: key-service
+  namespace: talkie
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: key-service
+  template:
+    metadata:
+      labels:
+        app: key-service
+    spec:
+      containers:
+        - name: key-service
+          image: deepsayan1415x/talkie-key-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3006
+          envFrom:
+            - configMapRef:
+                name: key-service-config
+            - secretRef:
+                name: key-service-secret
+          readinessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 3006
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 3006
+            initialDelaySeconds: 15
+            periodSeconds: 10

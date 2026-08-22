@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-service-config
+  namespace: talkie
+data:
+  PORT: "3002"
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+  DB_NAME: "users_db"
+  NODE_ENV: "production"

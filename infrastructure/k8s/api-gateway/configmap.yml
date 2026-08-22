@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: talkie
+data:
+  PORT: "3000"
+  CORS_ORIGIN: "http://localhost:3000"
+  AUTH_SERVICE_URL: "http://auth-service:3001"
+  USER_SERVICE_URL: "http://user-service:3002"
+  CHAT_SERVICE_URL: "http://chat-service:3003"
+  FILE_SERVICE_URL: "http://file-service:3004"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:3005"
+  KEY_SERVICE_URL: "http://key-service:3006"
+  NODE_ENV: "production"

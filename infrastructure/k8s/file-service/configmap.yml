@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: file-service-config
+  namespace: talkie
+data:
+  PORT: "3004"
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+  DB_NAME: "files_db"
+  MINIO_ENDPOINT: "minio-service"
+  MINIO_PORT: "9000"
+  MINIO_BUCKET: "talkie-files"
+  NODE_ENV: "production"

@@ -1,0 +1,99 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: talkie-ingress
+  namespace: talkie
+  annotations:
+    # ── NGINX Ingress Controller annotations ──────────────────────────
+    # WebSocket support — required for Socket.IO (chat-service, notification-service)
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+
+    # Connection upgrades for WebSocket
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+
+    # Body size — file uploads via file-service
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+
+    # Rate limiting at ingress level (defense in depth — gateway also has rate limiting)
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  rules:
+    # ── API Gateway — all backend traffic ─────────────────────────────
+    # The api-gateway already handles routing to all microservices
+    # (/auth, /user, /chat, /file, /notification, /keys, /stories).
+    # The ingress just forwards everything under /api/ to the gateway.
+    - host: api.talkie.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-gateway
+                port:
+                  number: 3000
+
+    # ── Web Frontend (Next.js) ────────────────────────────────────────
+    # Serves the Next.js SSR application.
+    # NOTE: Requires a "web" Deployment + Service to be created when
+    # the frontend is ready for K8s deployment.
+    # - host: talkie.local
+    #   http:
+    #     paths:
+    #       - path: /
+    #         pathType: Prefix
+    #         backend:
+    #           service:
+    #             name: web
+    #             port:
+    #               number: 3000
+
+    # ── Monitoring (internal access only) ─────────────────────────────
+    # Uncomment if you want to expose Grafana/Prometheus dashboards.
+    # Consider adding authentication annotations before exposing.
+    # - host: monitoring.talkie.local
+    #   http:
+    #     paths:
+    #       - path: /grafana
+    #         pathType: Prefix
+    #         backend:
+    #           service:
+    #             name: grafana-service
+    #             port:
+    #               number: 3100
+    #       - path: /prometheus
+    #         pathType: Prefix
+    #         backend:
+    #           service:
+    #             name: prometheus-service
+    #             port:
+    #               number: 9090
+
+    # ── RabbitMQ Management UI (internal access only) ─────────────────
+    # - host: rabbitmq.talkie.local
+    #   http:
+    #     paths:
+    #       - path: /
+    #         pathType: Prefix
+    #         backend:
+    #           service:
+    #             name: rabbitmq-service
+    #             port:
+    #               number: 15672
+
+    # ── MinIO Console (internal access only) ──────────────────────────
+    # - host: minio.talkie.local
+    #   http:
+    #     paths:
+    #       - path: /
+    #         pathType: Prefix
+    #         backend:
+    #           service:
+    #             name: minio-service
+    #             port:
+    #               number: 9001
