@@ -1,4 +1,4 @@
-﻿import client from 'prom-client';
+import client from 'prom-client';
 
 export const createMetrics = (serviceName: string) => {
     client.collectDefaultMetrics({
@@ -19,5 +19,11 @@ export const createMetrics = (serviceName: string) => {
         buckets: [10, 50, 100, 200, 500, 1000]
     });
 
-    return { httpRequestCounter, httpRequestDuration, register: client.register };
+    const activeWebSocketGauge = new client.Gauge({
+        name: 'websocket_active_connections',
+        help: 'Number of active concurrent WebSocket connections held',
+        labelNames: ['service']
+    });
+
+    return { httpRequestCounter, httpRequestDuration, activeWebSocketGauge, register: client.register };
 };

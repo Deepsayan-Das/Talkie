@@ -93,4 +93,7 @@ const messageSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
+// Compound index to optimize room message history pagination & queries
+messageSchema.index({ roomId: 1, isDeleted: 1, createdAt: -1 });
+
 export const Message = mongoose.model("messages", messageSchema);

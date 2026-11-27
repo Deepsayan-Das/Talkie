@@ -6,6 +6,7 @@ import { processTalkieBotMessage } from "../services/talkiebot.service";
 import logger from "../config/logger";
 import redis from "../config/redis";
 import { broker } from "../config/broker";
+import { metrics } from "../config/metrics";
 
 // Minimal WebRTC types for the signaling server
 interface RTCSessionDescriptionInit {
@@ -50,6 +51,7 @@ export const initSocketHandler = (httpServer: HttpServer) => {
     });
 
     io.on('connection', async (socket: Socket) => {
+        metrics.activeWebSocketGauge?.inc({ service: 'chat-service' });
         socket.join(`user:${socket.data.userId}`);
 
         const presenceKey = `presence:${socket.data.userId}`;
@@ -375,6 +377,7 @@ export const initSocketHandler = (httpServer: HttpServer) => {
         });
 
         socket.on('disconnect', async () => {
+            metrics.activeWebSocketGauge?.dec({ service: 'chat-service' });
             const deviceSocketsKey = `device-sockets:${socket.data.userId}:${socket.data.deviceId}`;
 
             // 1. Remove THIS socket from the device-sockets tracking set

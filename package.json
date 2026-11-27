@@ -14,7 +14,9 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "clean": "turbo run clean"
+    "clean": "turbo run clean",
+    "metrics:audit": "node scripts/metrics-audit.js",
+    "metrics:live": "node scripts/metrics-live-benchmark.js"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +27,7 @@
     "knex": "^3.2.10"
   },
   "devDependencies": {
+    "socket.io-client": "^4.8.4",
     "turbo": "latest"
   }
 }
